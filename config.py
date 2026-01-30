@@ -9,7 +9,13 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Awaitable, Callable, Generic, TypeVar
 
-from aiogram.exceptions import TelegramBadRequest, TelegramForbiddenError, TelegramRetryAfter
+from aiogram.exceptions import (
+    TelegramAPIError,
+    TelegramBadRequest,
+    TelegramForbiddenError,
+    TelegramNotFound,
+    TelegramRetryAfter,
+)
 
 K = TypeVar("K")
 V = TypeVar("V")
@@ -199,8 +205,7 @@ async def with_telegram_retry(
             delay = float(getattr(e, "retry_after", 1))
             delay = max(0.0, min(delay, retry_max_delay))
             await asyncio.sleep(delay)
-        except (TelegramBadRequest, TelegramForbiddenError):
+        except (TelegramBadRequest, TelegramForbiddenError, TelegramNotFound):
             return None
-
-
-FILE_NAME = "config.py"
+        except TelegramAPIError:
+            return None

@@ -1000,7 +1000,10 @@ class ResilientMiddleware(BaseMiddleware):
         except Exception:
             logging.exception("Unhandled exception")
             if isinstance(event, Message):
-                await self._actions.answer(event, "⚠️ Ошибка при обработке команды.")
+                try:
+                    await self._actions.answer(event, "⚠️ Ошибка при обработке команды.")
+                except Exception:
+                    pass
             return None
 
 
@@ -1955,6 +1958,7 @@ class BanMuteHandlers:
             f"{self._b.html.reason_block(parsed.reason)}"
         )
         await self._b.send_and_cleanup(message, text)
+        await self._b.audit.send(bot, message, text)
 
     async def unmute(self, message: Message, bot: Bot, command: CommandObject) -> None:
         target = await self._b.targets.resolve(bot, message, command)
@@ -1980,6 +1984,7 @@ class BanMuteHandlers:
             f"{self._b.html.reason_block(parsed.reason)}"
         )
         await self._b.send_and_cleanup(message, text)
+        await self._b.audit.send(bot, message, text)
 
 
 class WarnHandlers:
@@ -2599,6 +2604,3 @@ async def main() -> None:
 
 if __name__ == "__main__":
     asyncio.run(main())
-
-
-FILE_NAME = "main.py"
