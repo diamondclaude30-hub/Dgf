@@ -195,8 +195,12 @@ class TelegramActions:
                 retries=self._retries,
             )
             if result is None:
-                await with_telegram_retry(message.answer, text, retries=self._retries)
-        except TypeError:
+                logging.warning("First answer attempt returned None, retrying without disable_web_page_preview")
+                result = await with_telegram_retry(message.answer, text, retries=self._retries)
+                if result is None:
+                    logging.error("Failed to send message after retry")
+        except TypeError as e:
+            logging.warning("TypeError in answer: %s, retrying", e)
             await with_telegram_retry(message.answer, text, retries=self._retries)
 
     async def delete(self, message: Message) -> None:

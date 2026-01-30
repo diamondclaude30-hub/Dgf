@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 import os
 import re
 import time
@@ -205,7 +206,9 @@ async def with_telegram_retry(
             delay = float(getattr(e, "retry_after", 1))
             delay = max(0.0, min(delay, retry_max_delay))
             await asyncio.sleep(delay)
-        except (TelegramBadRequest, TelegramForbiddenError, TelegramNotFound):
+        except (TelegramBadRequest, TelegramForbiddenError, TelegramNotFound) as e:
+            logging.warning("Telegram API error: %s", e)
             return None
-        except TelegramAPIError:
+        except TelegramAPIError as e:
+            logging.warning("Telegram API error: %s", e)
             return None
