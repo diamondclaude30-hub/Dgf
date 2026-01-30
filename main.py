@@ -1841,8 +1841,6 @@ class BanMuteHandlers:
         )
         await self._b.send_and_cleanup(message, text)
         await self._b.audit.send(bot, message, text)
-        await self._b.audit.send(bot, message, text)
-        await self._b.audit.send(bot, message, text)
 
     async def aban(self, message: Message, bot: Bot, command: CommandObject) -> None:
         target = await self._b.targets.resolve(bot, message, command)
@@ -1895,7 +1893,6 @@ class BanMuteHandlers:
             "\n🔒 Права модератора сняты."
         )
         await self._b.send_and_cleanup(message, text)
-        await self._b.audit.send(bot, message, text)
         await self._b.audit.send(bot, message, text)
 
     async def unban(self, message: Message, bot: Bot, command: CommandObject) -> None:
